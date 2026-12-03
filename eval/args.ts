@@ -8,6 +8,7 @@ export function parseArg(argv: readonly string[], flag: string): number | undefi
   if (at === -1) return undefined;
   const value = argv[at + 1];
   if (value === undefined) throw new Error(`${flag} needs a positive integer`);
-  if (!/^[1-9]\d*$/.test(value)) throw new Error(`${flag}: not a positive integer: ${value}`);
+  if (!/^\d+$/.test(value) || !(Number(value) > 0))
+    throw new Error(`${flag}: not a positive integer: ${value}`);
   return Number(value);
 }
