@@ -8,7 +8,7 @@ describe('parseArg', () => {
   });
 
   // #134: these read as not given, so the default was used.
-  it.each(['0', '-0', '', 'abc'])('rejects %j, naming the option', (value) => {
+  it.each(['0', '00', '-0', '', 'abc'])('rejects %j, naming the option', (value) => {
     expect(() => parseArg(['--baseline', value], '--baseline')).toThrow(
       `--baseline: not a positive integer: ${value}`,
     );
