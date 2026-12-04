@@ -9,14 +9,12 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createPackumentFetcher, parsePackument } from '../src/registry.js';
 import type { Packument } from '../src/types/registry.js';
+import { parseArg } from './args.js';
 
 export const packages = readFileSync(new URL('../../eval/packages.txt', import.meta.url), 'utf8')
   .split('\n')
   .map((l) => l.trim())
   .filter((l) => l && !l.startsWith('#'));
-/** A numeric command-line option, as `--flag 5`. */
-export const parseArg = (flag: string) =>
-  Number(process.argv[process.argv.indexOf(flag) + 1]) || undefined;
 /** Runs `handle` on every item, at most `size` at a time. */
 export async function runPool<T>(items: T[], size: number, handle: (item: T) => Promise<void>) {
   const queue = [...items];
@@ -26,7 +24,7 @@ export async function runPool<T>(items: T[], size: number, handle: (item: T) => 
     }),
   );
 }
-const perPackage = parseArg('--per-package') ?? 10;
+const perPackage = parseArg(process.argv, '--per-package') ?? 10;
 const cacheDir = fileURLToPath(new URL('../../eval/.cache/', import.meta.url));
 
 const fetchPackument = createPackumentFetcher();

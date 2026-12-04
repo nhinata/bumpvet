@@ -10,7 +10,7 @@
  * one it is compared with: run it
  * in the Evaluate false positives workflow (CONTRIBUTING.md, Evaluation).
  *
- *   npm run eval [-- --per-package 10] [--baseline 5]
+ *   npm run eval [-- [--per-package 10] [--baseline 5]]
  */
 import { createTarballFetcher } from '../src/tarball.js';
 import type { Packument } from '../src/types/registry.js';
@@ -18,9 +18,10 @@ import { SIGNALS, type SignalId } from '../src/types/signals.js';
 import type { PackageResult, Verdict } from '../src/types/verdicts.js';
 import { getErrorMessage } from '../src/utils/errors.js';
 import { vetChanges } from '../src/vet.js';
-import { packages, parseArg, fetchCachedPackument, runPool, computeUpdates } from './updates.js';
+import { parseArg } from './args.js';
+import { packages, fetchCachedPackument, runPool, computeUpdates } from './updates.js';
 
-const baselineSize = parseArg('--baseline');
+const baselineSize = parseArg(process.argv, '--baseline');
 const DELAYS = [
   { label: '1h after publish', hours: 1 },
   { label: '7d after publish', hours: 24 * 7 },
