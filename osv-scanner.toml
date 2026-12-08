@@ -1,14 +1,17 @@
 # Known vulnerabilities in dev dependencies that cannot be reached here, for
 # osv-scanner, which OpenSSF Scorecard runs (Vulnerabilities). Ignored by ID,
 # so that a new advisory for the same package shows again, and each until a
-# date to look at it again. The key is `ignoreUntil` as osv-scanner v2.5.1
-# reads it; a key it does not know makes it ignore the whole file.
+# date to look at it again. The key is `ignoreUntil`, which osv-scanner v2.5.1
+# reads and v2.7.1 still reads as deprecated; a key it does not know makes it
+# ignore the whole file.
 #
-# tar 6.2.1 (`tar6`): test/tarball.test.ts runs node-tar's parser, `t()`, on
-# tarballs the tests build or keep in test/fixtures, and writes nothing to
-# disk. It is kept to read tarballs as npm up to 10.9.5 does (DESIGN.md, Threat
-# model), which Node.js 22 shipped; Node.js 22 reaches end of life on
-# 2027-04-30.
+# tar 6.2.1 (`tar6`) and tar 7.5.22 (`tar7`): test/tarball.test.ts runs
+# node-tar's parser, `t()`, on tarballs the tests build or keep in
+# test/fixtures, and writes nothing to disk. `tar6` is kept to read tarballs as
+# npm up to 10.9.5 does (DESIGN.md, Threat model), which Node.js 22 shipped;
+# Node.js 22 reaches end of life on 2027-04-30. `tar7` is kept because the
+# latest npm 10, 11 and 12 (10.9.11, 11.21.3, 12.2.3) bundle node-tar 7.5.22;
+# look again on the same date at the node-tar version npm bundles.
 
 [[IgnoredVulns]]
 id = "GHSA-23hp-3jrh-7fpw"
@@ -16,9 +19,49 @@ ignoreUntil = 2027-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
+id = "GHSA-25mm-r35j-6hgm"
+ignoreUntil = 2027-04-30
+reason = "tar 7 parses only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-343g-5v7x-x325"
+ignoreUntil = 2027-04-30
+reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
 id = "GHSA-34x7-hfp2-rc4v"
 ignoreUntil = 2027-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-3wwj-8j6r-q339"
+ignoreUntil = 2027-04-30
+reason = "tar 7 parses only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-4pf9-5fpx-xmr6"
+ignoreUntil = 2027-04-30
+reason = "tar 7 parses only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-5qxq-cgm8-6j7r"
+ignoreUntil = 2027-04-30
+reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-6wwr-g865-f46r"
+ignoreUntil = 2027-04-30
+reason = "tar 7 parses only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-72fp-85cc-g945"
+ignoreUntil = 2027-04-30
+reason = "tar 7 parses only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-7c32-79xj-j3jp"
+ignoreUntil = 2027-04-30
+reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-83g3-92jg-28cx"
@@ -36,9 +79,34 @@ ignoreUntil = 2027-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
+id = "GHSA-9239-v992-p74f"
+ignoreUntil = 2027-04-30
+reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-98v3-7xjr-fg83"
+ignoreUntil = 2027-04-30
+reason = "tar 7 parses only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-9hmx-4f52-v64x"
+ignoreUntil = 2027-04-30
+reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
 id = "GHSA-9ppj-qmqm-q256"
 ignoreUntil = 2027-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-ffhw-4r4q-5cwv"
+ignoreUntil = 2027-04-30
+reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-gvrf-jx37-rjv5"
+ignoreUntil = 2027-04-30
+reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-gvwx-54wh-qm9j"
@@ -46,9 +114,44 @@ ignoreUntil = 2027-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
+id = "GHSA-hqgx-p3r3-2cfg"
+ignoreUntil = 2027-04-30
+reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-jmj2-9c5q-vw73"
+ignoreUntil = 2027-04-30
+reason = "tar 7 parses only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-mhqm-9wj8-w7r4"
+ignoreUntil = 2027-04-30
+reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-mpg7-vg3p-wc3m"
+ignoreUntil = 2027-04-30
+reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-p96f-8xj2-g85p"
+ignoreUntil = 2027-04-30
+reason = "tar 7 parses only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-ph3c-p786-j4rp"
+ignoreUntil = 2027-04-30
+reason = "tar 7 parses only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
 id = "GHSA-qffp-2rhf-9h96"
 ignoreUntil = 2027-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-qv2w-fc3h-pm27"
+ignoreUntil = 2027-04-30
+reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-r292-9mhp-454m"
@@ -61,6 +164,11 @@ ignoreUntil = 2027-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
+id = "GHSA-rgjp-p5j7-w36x"
+ignoreUntil = 2027-04-30
+reason = "tar 7 parses only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
 id = "GHSA-vmf3-w455-68vh"
 ignoreUntil = 2027-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
@@ -70,10 +178,12 @@ id = "GHSA-w8wr-v893-vjvp"
 ignoreUntil = 2027-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
-# minimatch 10.2.6, through eslint and typescript-eslint: the advisory needs
-# `optimizationLevel` 2 or more; minimatch's default is 1, and none of them sets
-# it. eslint's latest release still requires minimatch 10.
 [[IgnoredVulns]]
-id = "GHSA-g3hv-75wg-m249"
-ignoreUntil = 2027-02-11
-reason = "Needs optimizationLevel 2 or more; eslint and typescript-eslint use the default, 1."
+id = "GHSA-wpwg-r92p-fjjh"
+ignoreUntil = 2027-04-30
+reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
+
+[[IgnoredVulns]]
+id = "GHSA-xm6h-2993-3ch9"
+ignoreUntil = 2027-04-30
+reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
