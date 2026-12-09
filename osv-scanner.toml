@@ -7,15 +7,18 @@
 #
 # tar 6.2.1 (`tar6`) and tar 7.5.22 (`tar7`): test/tarball.test.ts runs
 # node-tar's parser, `t()`, on tarballs the tests build or keep in
-# test/fixtures, and writes nothing to disk. `tar6` is kept to read tarballs as
-# npm up to 10.9.5 does (DESIGN.md, Threat model), which Node.js 22 shipped;
-# Node.js 22 reaches end of life on 2027-04-30. `tar7` is kept because the
-# latest npm 10, 11 and 12 (10.9.11, 11.21.3, 12.2.3) bundle node-tar 7.5.22;
-# look again on the same date at the node-tar version npm bundles.
+# test/fixtures, and writes nothing to disk. Both are kept to read tarballs as
+# npm does (DESIGN.md, Threat model). `tar6`: the last Node.js line that
+# shipped an npm on node-tar 6 is Node.js 24 (24.0.0 to 24.9.0, with npm
+# 11.3.0 to 11.6.0), which reaches end of life on 2028-04-30; advisories only
+# tar 6.2.1 has are ignored until then. `tar7`: the latest npm 10, 11 and 12
+# (10.9.11, 11.21.3, 12.2.3) bundle node-tar 7.5.22; advisories tar 7.5.22 has
+# are ignored until 2027-04-30, to look again at the node-tar version npm
+# bundles.
 
 [[IgnoredVulns]]
 id = "GHSA-23hp-3jrh-7fpw"
-ignoreUntil = 2027-04-30
+ignoreUntil = 2028-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
@@ -30,7 +33,7 @@ reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-34x7-hfp2-rc4v"
-ignoreUntil = 2027-04-30
+ignoreUntil = 2028-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
@@ -65,17 +68,17 @@ reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-83g3-92jg-28cx"
-ignoreUntil = 2027-04-30
+ignoreUntil = 2028-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-8qq5-rm4j-mr97"
-ignoreUntil = 2027-04-30
+ignoreUntil = 2028-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-8x88-c5mf-7j5w"
-ignoreUntil = 2027-04-30
+ignoreUntil = 2028-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
@@ -95,7 +98,7 @@ reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-9ppj-qmqm-q256"
-ignoreUntil = 2027-04-30
+ignoreUntil = 2028-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
@@ -110,7 +113,7 @@ reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-gvwx-54wh-qm9j"
-ignoreUntil = 2027-04-30
+ignoreUntil = 2028-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
@@ -145,7 +148,7 @@ reason = "tar 7 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-qffp-2rhf-9h96"
-ignoreUntil = 2027-04-30
+ignoreUntil = 2028-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
@@ -155,12 +158,12 @@ reason = "tar 6 and tar 7 parse only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-r292-9mhp-454m"
-ignoreUntil = 2027-04-30
+ignoreUntil = 2028-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-r6q2-hw4h-h46w"
-ignoreUntil = 2027-04-30
+ignoreUntil = 2028-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
@@ -170,12 +173,12 @@ reason = "tar 7 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-vmf3-w455-68vh"
-ignoreUntil = 2027-04-30
+ignoreUntil = 2028-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
 id = "GHSA-w8wr-v893-vjvp"
-ignoreUntil = 2027-04-30
+ignoreUntil = 2028-04-30
 reason = "tar 6 parses only the tests' own tarballs, in memory."
 
 [[IgnoredVulns]]
