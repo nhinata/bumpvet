@@ -266,7 +266,7 @@ interface ReadEntry extends NodeJS.EventEmitter {
   resume(): void;
 }
 const require = createRequire(import.meta.url);
-// The node-tar versions npm 10 and npm 11 and later unpack with (DESIGN.md, threat model).
+// The node-tar versions npm unpacks with (DESIGN.md, Threat model).
 const nodeTars: [string, NodeTar][] = [
   ['6.2.1', require('tar6') as NodeTar],
   ['7.5.22', require('tar7') as NodeTar],

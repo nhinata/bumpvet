@@ -136,8 +136,9 @@ and with npm 10.9.4 and 11.6.2.
   `package.json` and npm another.
 
 These were checked with npm 10.8.2; test/tarball.test.ts checks the second
-against node-tar 6.2.1, which npm up to 10.9.5 unpacks with, and against
-node-tar 7, which npm 10.9.6 and later, 11 and 12 do.
+against node-tar 6 and 7. npm 10.0.0 to 10.9.5 and 11.0.0 to 11.6.0 depend on
+node-tar 6, and npm 10.9.6 and later, 11.6.1 and later, and 12 on node-tar 7
+(the `tar` dependency of each npm release in the registry).
 
 So for npm, a lockfile integrity equal to the registry's pins the content
 whatever `resolved` says, and only an entry without one that has a `resolved`
