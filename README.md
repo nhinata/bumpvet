@@ -82,7 +82,7 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - uses: nhinata/bumpvet@9ed5a340c44d28935c6138f3526a828f33580b4b # v0.8.2
+      - uses: nhinata/bumpvet@610ca3ba6803a54f77e606cba97245f179896c08 # v0.8.3
 ```
 
 - On `pull_request` it compares `package-lock.json` in the merge commit GitHub
