@@ -205,8 +205,8 @@ class TarScanner {
   private ended = false;
   /** The entry whose body comes next: its bytes left, the padding after it, and what to keep. */
   private entry?: { left: number; pad: number; keep?: Buffer[]; takeBody: (body: Buffer) => void };
-  /** What PAX headers and GNU long names gave the next entry, merged in order as node-tar does. */
-  private meta?: Meta;
+  /** What PAX headers and GNU long names gave the next entry, merged in order. */
+  private meta?: { names?: MetaNames; size?: number };
 
   constructor(private readonly limits: typeof LIMITS) {}
 
@@ -299,7 +299,12 @@ class TarScanner {
       if (size > MAX_META) throw new UnreadableError('tar: a meta header over 1 MiB');
       // node-tar does nothing with an empty one.
       const applyMeta = (body: Buffer) => {
-        if (size) this.meta = { ...this.meta, ...parseMeta(type, body) };
+        if (!size) return;
+        const meta = parseMeta(type, body);
+        this.meta = {
+          size: meta.size ?? this.meta?.size,
+          names: computeMetaNames(this.meta?.names, meta.names),
+        };
       };
       this.entry = { left: size, pad, keep: [], takeBody: applyMeta };
       return;
@@ -311,7 +316,7 @@ class TarScanner {
       throw new UnreadableError('tar: a PAX size that differs from the header');
     }
     // A PAX or GNU long name comes before the header's own path.
-    const path = meta?.path ?? ownPath;
+    const path = parseMetaName(meta?.names, ownPath) ?? ownPath;
     // node-tar skips a header without a path, a link without a target in its
     // own header, and a file or folder with one, keeping what PAX headers and
     // long names gave for the entry after it.
@@ -400,23 +405,80 @@ function parseRootName(path: string, folder: boolean): string | undefined {
 
 /** What PAX headers and GNU long names give the entry after them that bumpvet uses. */
 interface Meta {
-  path?: string;
+  /** Each name, in order: a PAX `path` (`x`) or a GNU long name (`L`). */
+  names: MetaName[];
   size?: number;
+}
+
+interface MetaName {
+  from: 'x' | 'L';
+  path: string;
+}
+
+/** What parseMetaName needs of the names given so far, kept whatever their number. */
+interface MetaNames {
+  first: string;
+  hasOther: boolean;
+  hasLongName: boolean;
+}
+
+function computeMetaNames(
+  names: MetaNames | undefined,
+  added: readonly MetaName[],
+): MetaNames | undefined {
+  let next = names;
+  for (const { from, path } of added) {
+    next = {
+      first: next?.first ?? path,
+      hasOther: (next?.hasOther ?? false) || (next !== undefined && path !== next.first),
+      hasLongName: (next?.hasLongName ?? false) || from === 'L',
+    };
+  }
+  return next;
+}
+
+/**
+ * The name meta headers give an entry, read only where whether it names the
+ * root `package.json` or `binding.gyp` for node-tar does not depend on how
+ * gunzip splits the headers' bodies (DESIGN.md, Threat model). node-tar may
+ * drop a PAX `path` not in ASCII for an earlier name or the header's own, so
+ * the names must agree, and such a path with no long name must be the
+ * header's own. It may change a long name, but only in characters over
+ * U+007F, which does not change that.
+ */
+function parseMetaName(names: MetaNames | undefined, ownPath: string): string | undefined {
+  if (!names) return undefined;
+  if (names.hasOther) throw new UnreadableError('tar: names that differ for one entry');
+  const { first } = names;
+  const isAscii = Buffer.byteLength(first) === first.length;
+  if (!isAscii && !names.hasLongName && first !== ownPath) {
+    throw new UnreadableError('tar: a PAX path not in ASCII that differs from the header');
+  }
+  return first;
 }
 
 /**
  * What a meta header's body gives the next entry. A GNU long name (`L`) is its
- * body up to a NUL, cut as node-tar cuts it; a long link name (`K`) gives
- * nothing bumpvet uses. A PAX header's records
+ * body up to its first NUL, with only NULs after it, as node-tar cuts a name
+ * at a NUL only up to a line break; a long link name (`K`) gives nothing
+ * bumpvet uses. A PAX header's records
  * are `<length> <key>=<value>\n`; node-tar splits them at line breaks and
- * bumpvet by length, so a value with a line break, a length that does not
+ * bumpvet by length, and node-tar 7 cuts a value at a NUL where node-tar 6
+ * keeps it, so a value with a line break or a NUL, a length that does not
  * match, a `size` that is not a number, or a `path` node-tar would read as a
  * number, is not read.
  */
 function parseMeta(type: 'x' | 'L' | 'K', body: Buffer): Meta {
-  if (type === 'L') return { path: body.toString('utf8').replace(/\0.*/, '') };
-  if (type === 'K') return {};
-  const meta: Meta = {};
+  if (type === 'L') {
+    const end = body.indexOf(0);
+    if (end < 0) return { names: [{ from: 'L', path: body.toString('utf8') }] };
+    if (body.subarray(end).some((b) => b !== 0)) {
+      throw new UnreadableError('tar: a long name with a tail');
+    }
+    return { names: [{ from: 'L', path: body.subarray(0, end).toString('utf8') }] };
+  }
+  if (type === 'K') return { names: [] };
+  const meta: Meta = { names: [] };
   let at = 0;
   while (at < body.length && body[at] !== 0) {
     const space = body.indexOf(0x20, at);
@@ -433,9 +495,10 @@ function parseMeta(type: 'x' | 'L' | 'K', body: Buffer): Meta {
     }
     const key = record.slice(0, eq);
     const value = record.slice(eq + 1, -1);
+    if (value.includes('\0')) throw new UnreadableError('tar: a NUL in a PAX value');
     if (key === 'path') {
       if (/^[0-9]+$/.test(value)) throw new UnreadableError('tar: a PAX path of digits');
-      meta.path = value;
+      meta.names.push({ from: 'x', path: value });
     } else if (key === 'size') {
       if (!/^[0-9]+$/.test(value)) throw new UnreadableError('tar: a PAX size not a number');
       meta.size = Number(value);
