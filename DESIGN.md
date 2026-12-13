@@ -316,9 +316,7 @@ before the same checks are trusted for it.
   [Threat model](#threat-model)) would let any rule missed show bumpvet one
   `package.json` and npm another. So bumpvet reads the forms npm 10.8.2, pnpm
   12.16.1, yarn 4.18.1 and bun 1.4.4 write, where node-tar 6 and 7 read them
-  alike and without leniency, and where whether a name that PAX headers or GNU
-  long names give is the root `package.json` or `binding.gyp` does not depend
-  on how gunzip splits their bodies (see [Threat model](#threat-model)); anything else is `tarball-not-read`. So is a
+  alike and without leniency; anything else is `tarball-not-read`. So is a
   case variant of `package.json` or `binding.gyp` at the root, which a
   case-insensitive file system writes as the same file. The forms are set in
   src/tarball.ts, and test/tarball.test.ts checks them against node-tar 6 and
