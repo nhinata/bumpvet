@@ -76,6 +76,22 @@ describe('createTarballFetcher: what it reads', () => {
     expect(files).toEqual({ scripts: { preinstall: 'node x.js' }, bindingGyp: false });
   });
 
+  // node-tar writes a name not in ASCII in a PAX header, and in the header's
+  // own fields when it fits (DESIGN.md, Decisions).
+  it.each([
+    ['a PAX header, as the header', [createPaxPath('package/é.js'), { path: 'package/é.js' }]],
+    [
+      'a long name',
+      [createLongNameEntry('L', 'package/é.js'), { path: 'package/x', magic: 'ustar  \0' }],
+    ],
+  ])('reads a name not in ASCII given by %s', async (_, entries: TarEntry[]) => {
+    const files = await fetchEntries([
+      { path: 'package/package.json', body: createPackageJson({ preinstall: 'node x.js' }) },
+      ...entries,
+    ]);
+    expect(files).toEqual({ scripts: { preinstall: 'node x.js' }, bindingGyp: false });
+  });
+
   // npm leaves links out (pacote).
   it('leaves out links', async () => {
     const files = await fetchEntries([
@@ -399,6 +415,17 @@ describe('createTarballFetcher: agrees with node-tar', () => {
       ],
     ],
     ['a name with a line break after its NUL', [{ ...hidden, path: 'package/package.json\0\nx' }]],
+    [
+      'a long name with a line break after its NUL',
+      [
+        createLongNameEntry('L', 'package/package.json\0\u2028x'),
+        { ...hidden, path: 'package/x', magic: 'ustar  \0' },
+      ],
+    ],
+    [
+      'a PAX path with a NUL',
+      [benign, createPaxPath('package/package.json\0x'), { ...hidden, path: 'package/x' }],
+    ],
     ['a file with a PAX link name', [createPaxHeader([['linkpath', 'x']]), hidden]],
     [
       'GNU headers throughout',
@@ -486,6 +513,86 @@ describe('createTarballFetcher: agrees with node-tar', () => {
     ],
   ] as [string, (TarEntry | Buffer)[]][])('%s', async (label, entries) => {
     await expectAgreement(createTgz(entries), label);
+  });
+
+  /** A PAX header with a `path` of `package/` and a byte that is not UTF-8. */
+  const notUtf8Path: TarEntry = {
+    path: 'PaxHeader',
+    type: 'x',
+    body: Buffer.concat([Buffer.from('18 path=package/'), Buffer.from([0xff, 0x0a])]),
+  };
+  /**
+   * `before`, the meta header `createMeta` makes, and `after`, with the meta
+   * header's body padded so that `mark` starts one byte before a 16 KiB block
+   * of the tar, where gunzip ends a piece it gives node-tar: 16 KiB is the
+   * default chunk size of Node.js zlib.
+   */
+  function createAcrossPieces(
+    before: TarEntry[],
+    createMeta: (fill: string) => TarEntry,
+    mark: string,
+    after: TarEntry[],
+  ): TarEntry[] {
+    const start = before.reduce((n, e) => n + createTarBlocks(e).length, 0) + 512;
+    for (let n = 0; n < 16384; n++) {
+      const meta = createMeta('a'.repeat(n));
+      const at = start + Buffer.from(meta.body ?? '').indexOf(mark);
+      if (at % 16384 === 16383) return [...before, meta, ...after];
+    }
+    throw new Error(`no padding puts ${mark} across a block`);
+  }
+
+  it.each([
+    [
+      'a PAX path with a character across two gunzip pieces',
+      createAcrossPieces(
+        [benign],
+        (fill) =>
+          createPaxHeader([
+            ['comment', fill],
+            ['path', 'package/é'],
+          ]),
+        'é',
+        [hidden],
+      ),
+    ],
+    [
+      'a long name with a character across two gunzip pieces after its NUL',
+      createAcrossPieces(
+        [benign],
+        (fill) => createLongNameEntry('L', `package/package.json\0${fill}\u2028x`),
+        '\u2028',
+        [{ ...hidden, path: 'package/x', magic: 'ustar  \0' }],
+      ),
+    ],
+    ['a PAX path that is not UTF-8', [benign, notUtf8Path, hidden]],
+    [
+      'two PAX paths that differ',
+      [
+        benign,
+        createPaxPath('package/x'),
+        createPaxPath('package/package.json'),
+        { ...hidden, path: 'package/y' },
+      ],
+    ],
+    [
+      'two PAX paths, the second not UTF-8',
+      [
+        benign,
+        createPaxPath('package/package.json'),
+        notUtf8Path,
+        { ...hidden, path: 'package/�' },
+      ],
+    ],
+  ] as [string, TarEntry[]][])('%s', async (label, entries) => {
+    const tgz = createTgz(entries);
+    // The case holds only while node-tar unpacks the hook bumpvet must not miss.
+    for (const [version, tar] of nodeTars) {
+      expect((await parseInstalledTarball(tgz, tar))?.scripts, version).toHaveProperty(
+        'postinstall',
+      );
+    }
+    await expectAgreement(tgz, label);
   });
 
   // Seeded, so that a failure can be replayed.

@@ -140,6 +140,14 @@ against node-tar 6 and 7. npm 10.0.0 to 10.9.5 and 11.0.0 to 11.6.0 depend on
 node-tar 6, and npm 10.9.6 and later, 11.6.1 and later, and 12 on node-tar 7
 (the `tar` dependency of each npm release in the registry).
 
+node-tar 6 and 7 also decode the body of a PAX header or a GNU long name piece
+by piece as gunzip gives it, so a character across two pieces reads as
+U+FFFD. node-tar then drops a PAX record whose length no longer matches (as
+with most values that are not UTF-8) and keeps an earlier name for the entry;
+a long name keeps the U+FFFD. With npm 10.9.11, 11.6.0 and 11.21.3, `npm ci`
+ran a hook from a `package.json` named only in the header of an entry whose
+PAX path had such a character.
+
 So for npm, a lockfile integrity equal to the registry's pins the content
 whatever `resolved` says, and only an entry without one that has a `resolved`
 must have exactly the registry's tarball URL (see `tarball-mismatch`); without
@@ -308,12 +316,15 @@ before the same checks are trusted for it.
   [Threat model](#threat-model)) would let any rule missed show bumpvet one
   `package.json` and npm another. So bumpvet reads the forms npm 10.8.2, pnpm
   12.16.1, yarn 4.18.1 and bun 1.4.4 write, where node-tar 6 and 7 read them
-  alike and without leniency; anything else is `tarball-not-read`. So is a
+  alike and without leniency, and where whether a name that PAX headers or GNU
+  long names give is the root `package.json` or `binding.gyp` does not depend
+  on how gunzip splits their bodies (see [Threat model](#threat-model)); anything else is `tarball-not-read`. So is a
   case variant of `package.json` or `binding.gyp` at the root, which a
   case-insensitive file system writes as the same file. The forms are set in
   src/tarball.ts, and test/tarball.test.ts checks them against node-tar 6 and
   7 and those packers' output. _Trade-off:_ a release in another form is
-  `BLOCK`.
+  `BLOCK`, and so is one with a name not in ASCII too long for a header's own
+  fields, which node-tar 6 and 7 write cut there.
 - **A release that cannot be read is `BLOCK`.** Making a tarball larger than
   a limit costs an attacker little, so `tarball-not-read` is a tamper
   signal too. The limits, 256 MB to download, 512 MB unpacked and 128 MB for
