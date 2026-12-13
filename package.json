@@ -41,11 +41,11 @@
     "@eslint/js": "10.0.1",
     "@types/node": "22.20.7",
     "eslint": "10.16.0",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "tar6": "npm:tar@6.2.1",
     "tar7": "npm:tar@7.5.22",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.74.0",
+    "typescript-eslint": "8.75.0",
     "vitest": "5.1.2"
   },
   "exports": {
