@@ -205,8 +205,8 @@ class TarScanner {
   private ended = false;
   /** The entry whose body comes next: its bytes left, the padding after it, and what to keep. */
   private entry?: { left: number; pad: number; keep?: Buffer[]; takeBody: (body: Buffer) => void };
-  /** What PAX headers and GNU long names gave the next entry, merged in order as node-tar does. */
-  private meta?: Meta;
+  /** What PAX headers and GNU long names gave the next entry, merged in order. */
+  private meta?: { names?: MetaNames; size?: number };
 
   constructor(private readonly limits: typeof LIMITS) {}
 
@@ -303,7 +303,7 @@ class TarScanner {
         const meta = parseMeta(type, body);
         this.meta = {
           size: meta.size ?? this.meta?.size,
-          names: [...(this.meta?.names ?? []), ...meta.names],
+          names: computeMetaNames(this.meta?.names, meta.names),
         };
       };
       this.entry = { left: size, pad, keep: [], takeBody: applyMeta };
@@ -316,7 +316,7 @@ class TarScanner {
       throw new UnreadableError('tar: a PAX size that differs from the header');
     }
     // A PAX or GNU long name comes before the header's own path.
-    const path = parseMetaName(meta?.names ?? [], ownPath) ?? ownPath;
+    const path = parseMetaName(meta?.names, ownPath) ?? ownPath;
     // node-tar skips a header without a path, a link without a target in its
     // own header, and a file or folder with one, keeping what PAX headers and
     // long names gave for the entry after it.
@@ -415,6 +415,28 @@ interface MetaName {
   path: string;
 }
 
+/** What parseMetaName needs of the names given so far, kept whatever their number. */
+interface MetaNames {
+  first: string;
+  hasOther: boolean;
+  hasLongName: boolean;
+}
+
+function computeMetaNames(
+  names: MetaNames | undefined,
+  added: readonly MetaName[],
+): MetaNames | undefined {
+  let next = names;
+  for (const { from, path } of added) {
+    next = {
+      first: next?.first ?? path,
+      hasOther: (next?.hasOther ?? false) || (next !== undefined && path !== next.first),
+      hasLongName: (next?.hasLongName ?? false) || from === 'L',
+    };
+  }
+  return next;
+}
+
 /**
  * The name meta headers give an entry, read only where whether it names the
  * root `package.json` or `binding.gyp` for node-tar does not depend on how
@@ -424,17 +446,15 @@ interface MetaName {
  * header's own. It may change a long name, but only in characters over
  * U+007F, which does not change that.
  */
-function parseMetaName(names: readonly MetaName[], ownPath: string): string | undefined {
-  const [first] = names;
-  if (!first) return undefined;
-  if (names.some((n) => n.path !== first.path)) {
-    throw new UnreadableError('tar: names that differ for one entry');
-  }
-  const isAscii = Buffer.byteLength(first.path) === first.path.length;
-  if (!isAscii && names.every((n) => n.from === 'x') && first.path !== ownPath) {
+function parseMetaName(names: MetaNames | undefined, ownPath: string): string | undefined {
+  if (!names) return undefined;
+  if (names.hasOther) throw new UnreadableError('tar: names that differ for one entry');
+  const { first } = names;
+  const isAscii = Buffer.byteLength(first) === first.length;
+  if (!isAscii && !names.hasLongName && first !== ownPath) {
     throw new UnreadableError('tar: a PAX path not in ASCII that differs from the header');
   }
-  return first.path;
+  return first;
 }
 
 /**
