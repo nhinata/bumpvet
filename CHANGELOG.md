@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.3](https://github.com/nhinata/bumpvet/compare/v0.8.2...v0.8.3) (2026-12-13)
+
+
+### Bug Fixes
+
+* read a name from PAX headers or GNU long names only where node-tar reads it one way ([#155](https://github.com/nhinata/bumpvet/issues/155)) ([fe69646](https://github.com/nhinata/bumpvet/commit/fe69646c03ee23f00e8d61b1ccb16098003fae79))
+
 ## [0.8.2](https://github.com/nhinata/bumpvet/compare/v0.8.1...v0.8.2) (2026-11-25)
 
 
