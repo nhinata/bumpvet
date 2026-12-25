@@ -611,7 +611,7 @@ describe('createTarballFetcher: agrees with node-tar', () => {
       [createPaxPath(`package/${'d'.repeat(120)}/package.json`), hidden, benign],
       [benign, { path: 'package/lib/', type: '5' }, { path: 'package/lib/a.js', body: 'x' }],
     ]
-      .map((entries) => createTgz(entries as TarEntry[], { gzip: false }))
+      .map((entries) => createTgz(entries, { gzip: false }))
       .concat(PACKERS.map((tool) => gunzipSync(readPacked(tool))));
     for (let n = 0; n < 2000; n++) {
       const tar = Buffer.from(bases[drawInt(bases.length)]!);
